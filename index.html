@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ArmBank — Հերթի Կառավարում</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#060e1f;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:20px}
+.wrap{background:#0b1a35;width:100%;max-width:860px;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 40px #00000088}
+.topbar{background:linear-gradient(135deg,#0d1f45 0%,#162d5e 100%);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #c9a227}
+.bank-logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:#c9a227;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.bank-name{color:#fff;font-size:17px;font-weight:600;letter-spacing:0.5px}
+.bank-sub{color:#8aa0c8;font-size:11px;letter-spacing:1px}
+.clock-box{text-align:right}
+.clock-time{color:#c9a227;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:2px}
+.clock-date{color:#8aa0c8;font-size:11px;margin-top:2px}
+.main-row{display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1}
+.kiosk-panel{background:#0f2040;padding:20px;border-right:1px solid #1d3060}
+.tv-panel{background:#060e1f;padding:20px;display:flex;flex-direction:column}
+.panel-title{font-size:11px;letter-spacing:2px;color:#8aa0c8;margin-bottom:14px;text-transform:uppercase}
+.kiosk-field{margin-bottom:12px}
+.kiosk-label{font-size:11px;color:#8aa0c8;margin-bottom:5px;display:block}
+.kiosk-input{width:100%;background:#0a1628;border:1px solid #1d3060;border-radius:8px;padding:9px 12px;color:#e8f0ff;font-size:14px;outline:none;transition:border-color 0.2s}
+.kiosk-input:focus{border-color:#c9a227}
+.kiosk-input::placeholder{color:#2d4070}
+.btn-register{width:100%;padding:12px;background:linear-gradient(135deg,#c9a227,#e8b830);color:#0b1a35;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:0.5px;margin-top:4px;transition:opacity 0.2s}
+.btn-register:hover{opacity:0.9}
+.ticket-success{text-align:center;padding:16px 8px}
+.ts-label{color:#8aa0c8;font-size:12px;margin-bottom:6px}
+.ts-num{font-size:64px;font-weight:700;color:#c9a227;line-height:1;letter-spacing:2px}
+.ts-name{color:#e8f0ff;font-size:14px;margin-top:8px}
+.ts-phone{color:#8aa0c8;font-size:12px;margin-top:3px}
+.ts-wait{color:#4a7ab5;font-size:12px;margin-top:10px;background:#0a1628;padding:8px 12px;border-radius:6px;border:1px solid #1d3060}
+.btn-new{width:100%;padding:9px;background:transparent;color:#8aa0c8;border:1px solid #1d3060;border-radius:8px;font-size:13px;cursor:pointer;margin-top:10px;transition:background 0.2s}
+.btn-new:hover{background:#0a1628}
+.err{color:#e05555;font-size:12px;margin-top:6px}
+.tv-clock{text-align:center;margin-bottom:12px}
+.tv-big-time{font-size:34px;font-weight:700;color:#c9a227;letter-spacing:4px;font-variant-numeric:tabular-nums}
+.tv-divider{height:1px;background:linear-gradient(90deg,transparent,#1d3060,transparent);margin:10px 0}
+.tv-serving-label{text-align:center;font-size:10px;letter-spacing:3px;color:#4a7ab5;margin-bottom:6px}
+.tv-num-display{text-align:center;font-size:72px;font-weight:700;line-height:1;transition:all 0.4s}
+.tv-num-display.live{color:#ffd700;animation:glow 1s infinite alternate}
+.tv-num-display.idle{color:#1d3060}
+.tv-gal{text-align:center;font-size:16px;font-weight:700;letter-spacing:4px;margin-top:4px;transition:all 0.3s}
+.tv-gal.live{color:#4caf50}
+.tv-gal.idle{color:#1d3060}
+.tv-name-sub{text-align:center;font-size:12px;color:#4a7ab5;margin-top:4px;min-height:16px}
+@keyframes glow{from{text-shadow:0 0 8px #ffd700aa}to{text-shadow:0 0 20px #ffd700,0 0 40px #ffd70055}}
+.tv-queue-section{margin-top:auto;padding-top:10px;border-top:1px solid #0f2040}
+.tv-q-label{font-size:10px;letter-spacing:2px;color:#2d4070;margin-bottom:6px}
+.tv-q-chips{display:flex;flex-wrap:wrap;gap:5px}
+.tv-q-chip{background:#0f2040;color:#4a7ab5;border-radius:5px;padding:4px 10px;font-size:13px;font-weight:600;border:1px solid #1d3060}
+.tv-q-chip.next{background:#162d5e;color:#c9a227;border-color:#c9a227}
+.tv-q-empty{color:#1d3060;font-size:12px}
+.op-bar{background:#060e1f;border-top:2px solid #c9a22733;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.op-title{font-size:10px;letter-spacing:2px;color:#4a7ab5;margin-right:4px;white-space:nowrap}
+.op-customer-chip{background:#0f2040;border:1px solid #1d3060;border-radius:8px;padding:8px 14px;display:flex;gap:14px;align-items:center;flex:1;min-width:200px}
+.occ-num{font-size:20px;font-weight:700;color:#c9a227}
+.occ-info{display:flex;flex-direction:column;gap:2px}
+.occ-name{color:#e8f0ff;font-size:13px;font-weight:500}
+.occ-phone{color:#4a7ab5;font-size:11px}
+.op-empty{color:#1d3060;font-size:13px;flex:1}
+.btn-call{padding:9px 18px;background:linear-gradient(135deg,#1a5276,#2471a3);color:#e8f0ff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:opacity 0.2s}
+.btn-call:hover:not(:disabled){opacity:0.85}
+.btn-call:disabled{opacity:0.3;cursor:default}
+.btn-finish{padding:9px 18px;background:linear-gradient(135deg,#1e8449,#27ae60);color:#e8f0ff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:opacity 0.2s}
+.btn-finish:hover:not(:disabled){opacity:0.85}
+.btn-finish:disabled{opacity:0.3;cursor:default}
+.op-count{background:#0f2040;border:1px solid #1d3060;border-radius:6px;padding:5px 10px;color:#4a7ab5;font-size:12px;white-space:nowrap}
+.op-count span{color:#c9a227;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="bank-logo">
+      <div class="logo-icon">🏦</div>
+      <div>
+        <div class="bank-name">ArmBank</div>
+        <div class="bank-sub">ՀԵՐԹԻ ԿԱՌԱՎԱՐՈՒՄ</div>
+      </div>
+    </div>
+    <div class="clock-box">
+      <div class="clock-time" id="top-clock">00:00:00</div>
+      <div class="clock-date" id="top-date"></div>
+    </div>
+  </div>
+
+  <div class="main-row">
+    <div class="kiosk-panel">
+      <div class="panel-title">📱 Գրանցում հեռախոսով</div>
+
+      <div id="kiosk-form-wrap">
+        <div class="kiosk-field">
+          <label class="kiosk-label">Հեռախոսի համար</label>
+          <input class="kiosk-input" id="inp-phone" placeholder="+374 XX XXX XXX" maxlength="16" />
+        </div>
+        <div class="kiosk-field">
+          <label class="kiosk-label">Անուն</label>
+          <input class="kiosk-input" id="inp-name" placeholder="Արամ" />
+        </div>
+        <div class="kiosk-field">
+          <label class="kiosk-label">Ազգանուն</label>
+          <input class="kiosk-input" id="inp-surname" placeholder="Հայկյան" />
+        </div>
+        <button class="btn-register" onclick="register()">Պատվիրել հերթ →</button>
+        <div class="err" id="form-err"></div>
+      </div>
+
+      <div id="kiosk-ticket" style="display:none">
+        <div class="ticket-success">
+          <div class="ts-label">ՁԵՐ ՀԵՐԹԻ ԿՏՈՆԸ</div>
+          <div class="ts-num" id="ts-num">—</div>
+          <div class="ts-name" id="ts-name">—</div>
+          <div class="ts-phone" id="ts-phone">—</div>
+          <div class="ts-wait" id="ts-wait">⏳ Ձեզ կկանչեն հատուկ ազդանշանով</div>
+        </div>
+        <button class="btn-new" onclick="resetForm()">← Նոր գրանցում</button>
+      </div>
+    </div>
+
+    <div class="tv-panel">
+      <div class="panel-title">📺 Հերթի ցուցատախտակ</div>
+      <div class="tv-clock">
+        <div class="tv-big-time" id="tv-clock">00:00:00</div>
+      </div>
+      <div class="tv-divider"></div>
+      <div class="tv-serving-label">ԾԱՌԱՅՎՈՒՄ Է</div>
+      <div class="tv-num-display idle" id="tv-num">—</div>
+      <div class="tv-gal idle" id="tv-gal">⬛ ՍПASУМ</div>
+      <div class="tv-name-sub" id="tv-sub"></div>
+      <div class="tv-divider"></div>
+      <div class="tv-queue-section">
+        <div class="tv-q-label">ՀԱՋÖRДՆ ՀЕРTH</div>
+        <div class="tv-q-chips" id="tv-chips"><div class="tv-q-empty">— Դատarк —</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="op-bar">
+    <div class="op-title">ՕПЕРАТОР</div>
+    <div id="op-empty-msg" class="op-empty">Ոچ мի հаճаkhord chi tsarayвum</div>
+    <div id="op-chip" class="op-customer-chip" style="display:none">
+      <div class="occ-num" id="oc-num">—</div>
+      <div class="occ-info">
+        <div class="occ-name" id="oc-name">—</div>
+        <div class="occ-phone" id="oc-phone">—</div>
+      </div>
+    </div>
+    <div class="op-count">Հerth: <span id="op-count">0</span></div>
+    <button class="btn-call" id="btn-call" onclick="callNext()">📢 Կanch'el hadjordín</button>
+    <button class="btn-finish" id="btn-finish" onclick="finish()" disabled>✓ Avart'el</button>
+  </div>
+</div>
+
+<script>
+let queue=[], current=null, ticker=100;
+const days=['Կиракі','Єркушабтhі','Єрекшабтhі','Чорекшабтhі','Hингшабтhі','Урбат','Шабат'];
+const months=['Hун','Pет','Мар','Апр','Май','Hун','Hул','Огс','Сеп','Hок','Ноj','Дек'];
+
+function tick(){
+  const n=new Date();
+  const hms=n.toTimeString().slice(0,8);
+  document.getElementById('top-clock').textContent=hms;
+  document.getElementById('tv-clock').textContent=hms;
+  const d=days[n.getDay()]+', '+n.getDate()+' '+months[n.getMonth()]+' '+n.getFullYear();
+  document.getElementById('top-date').textContent=d;
+}
+tick(); setInterval(tick,1000);
+
+function fmtPhone(v){
+  let d=v.replace(/\D/g,'');
+  if(d.startsWith('374'))d='+'+d;
+  else if(d.startsWith('0'))d='+374'+d.slice(1);
+  else if(!d.startsWith('+'))d='+374'+d;
+  return d.slice(0,13);
+}
+document.getElementById('inp-phone').addEventListener('input',function(){this.value=fmtPhone(this.value)});
+
+function register(){
+  const ph=document.getElementById('inp-phone').value.trim();
+  const nm=document.getElementById('inp-name').value.trim();
+  const sn=document.getElementById('inp-surname').value.trim();
+  const err=document.getElementById('form-err');
+  if(!ph||ph.replace(/\D/g,'').length<8){err.textContent='Մutqagrec\'ek\' vaver heraxosi hamar';return}
+  if(!nm||!sn){err.textContent='Mutqagrec\'ek\' anun yev azganun';return}
+  err.textContent='';
+  ticker++;
+  const c={ticket:ticker,name:nm,surname:sn,fullname:nm+' '+sn,phone:ph};
+  queue.push(c);
+  document.getElementById('ts-num').textContent=ticker;
+  document.getElementById('ts-name').textContent=nm+' '+sn;
+  document.getElementById('ts-phone').textContent=ph;
+  document.getElementById('ts-wait').textContent='⏳ Duk\' '+queue.length+'-n eq herrum';
+  document.getElementById('kiosk-form-wrap').style.display='none';
+  document.getElementById('kiosk-ticket').style.display='block';
+  refresh();
+}
+
+function resetForm(){
+  document.getElementById('inp-phone').value='';
+  document.getElementById('inp-name').value='';
+  document.getElementById('inp-surname').value='';
+  document.getElementById('kiosk-form-wrap').style.display='block';
+  document.getElementById('kiosk-ticket').style.display='none';
+}
+
+function tutu(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    [0,0.28].forEach(t=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.frequency.setValueAtTime(960,ctx.currentTime+t);
+      g.gain.setValueAtTime(0.35,ctx.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+t+0.22);
+      o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+0.23);
+    });
+  }catch(e){}
+}
+
+function callNext(){
+  if(!queue.length||current)return;
+  current=queue.shift();
+  tutu();
+  document.getElementById('btn-finish').disabled=false;
+  document.getElementById('btn-call').disabled=true;
+  refresh();
+  setTimeout(()=>{
+    if(current){
+      const n=document.getElementById('tv-num');
+      const g=document.getElementById('tv-gal');
+      n.classList.remove('live');n.classList.add('idle');
+      g.classList.remove('live');g.classList.add('idle');
+      g.textContent='▶ TSARAYВUM';
+    }
+  },8000);
+}
+
+function finish(){
+  current=null;
+  document.getElementById('btn-finish').disabled=true;
+  document.getElementById('btn-call').disabled=false;
+  refresh();
+}
+
+function refresh(){
+  const tvNum=document.getElementById('tv-num');
+  const tvGal=document.getElementById('tv-gal');
+  const tvSub=document.getElementById('tv-sub');
+  const chips=document.getElementById('tv-chips');
+  const opEmpty=document.getElementById('op-empty-msg');
+  const opChip=document.getElementById('op-chip');
+
+  if(current){
+    tvNum.textContent=current.ticket;
+    tvNum.className='tv-num-display live';
+    tvGal.textContent='🟢 ԳԱԼ';
+    tvGal.className='tv-gal live';
+    tvSub.textContent=current.fullname+' • '+current.phone;
+    opEmpty.style.display='none';
+    opChip.style.display='flex';
+    document.getElementById('oc-num').textContent='#'+current.ticket;
+    document.getElementById('oc-name').textContent=current.fullname;
+    document.getElementById('oc-phone').textContent=current.phone;
+  } else {
+    tvNum.textContent='—';
+    tvNum.className='tv-num-display idle';
+    tvGal.textContent='⬛ ՍПАСУМ';
+    tvGal.className='tv-gal idle';
+    tvSub.textContent='';
+    opEmpty.style.display='block';
+    opChip.style.display='none';
+  }
+
+  document.getElementById('op-count').textContent=queue.length;
+
+  if(!queue.length){
+    chips.innerHTML='<div class="tv-q-empty">— Datatark —</div>';
+  } else {
+    chips.innerHTML=queue.map((c,i)=>
+      `<div class="tv-q-chip${i===0?' next':''}">${c.ticket}</div>`
+    ).join('');
+  }
+}
+
+refresh();
+</script>
+</body>
+</html>
